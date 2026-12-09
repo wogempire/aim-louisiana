@@ -7,6 +7,7 @@ import { internalIndicators } from "./_lib/internal.js";
 import { validateContact, clientIp, hashIp, rateLimited, cleanUtm, sameOrigin } from "./_lib/validate.js";
 import { saveSubmission, recordReportDelivery, sendReportEmail, databaseConfigured, emailConfigured } from "./_lib/services.js";
 import { buildReportPdf } from "./_lib/pdf.js";
+import { buildInsights } from "./_lib/insights.js";
 
 export const config = { maxDuration: 30 };
 
@@ -53,7 +54,7 @@ export default async function handler(req, res) {
 
   // 2. Generate the PDF.
   let pdfBase64 = null;
-  try { pdfBase64 = Buffer.from(await buildReportPdf({ contact, result, dateLabel, bookingUrl, siteUrl })).toString("base64"); }
+  try { pdfBase64 = Buffer.from(await buildReportPdf({ contact, result, insights: buildInsights(result, contact), dateLabel, bookingUrl, siteUrl })).toString("base64"); }
   catch (err) { console.error("report pdf failed", err?.message); }
   const filename = `AIM-Louisiana-Modernization-Report-${contact.company.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "Report"}.pdf`;
 

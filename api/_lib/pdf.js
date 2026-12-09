@@ -9,9 +9,9 @@ const NAVY = hex("#142C43"), GOLD = hex("#C6AB70"), IVORY = hex("#F4F3EE"), SLAT
 const W = 612, H = 792, M = 54;
 
 // Standard PDF fonts cover WinAnsi only; anything else a visitor typed becomes "?".
-const safe = (s) => String(s ?? "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/[^\x20-\x7E\xA0-\xFF–—•]/g, "?");
+const safe = (s) => String(s ?? "").replace(/\u00B7/g, "\u2022").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/[^\x20-\x7E\xA0-\xFF–—•]/g, "?");
 
-export async function buildReportPdf({ contact, result, dateLabel, bookingUrl, siteUrl }) {
+export async function buildReportPdf({ contact, result, insights, dateLabel, bookingUrl, siteUrl }) {
   const doc = await PDFDocument.create();
   doc.setTitle("AIM Louisiana — Business Modernization Report");
   doc.setAuthor("AIM Louisiana (AI GET IT NOW)");
@@ -50,7 +50,7 @@ export async function buildReportPdf({ contact, result, dateLabel, bookingUrl, s
   };
   const label = (str) => { need(34); y -= 12; page.drawText(safe(str).toUpperCase(), { x: M, y, size: 8, font: bold, color: MUTED, characterSpacing: 1.2 }); y -= 10; };
   const rule = (color = RULE, thickness = 0.75) => { page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness, color }); };
-  const heading = (str) => { need(60); y -= 14; rule(NAVY, 1.5); y -= 6; text(str, { font: serif, size: 20, color: NAVY, leading: 1.2, gap: 10 }); };
+  const heading = (str, room = 60) => { need(60 + room); y -= 14; rule(NAVY, 1.5); y -= 6; text(str, { font: serif, size: 20, color: NAVY, leading: 1.2, gap: 10 }); };
 
   // ---------- Cover ----------
   newPage();
@@ -96,59 +96,101 @@ export async function buildReportPdf({ contact, result, dateLabel, bookingUrl, s
   y -= 6; rule(); y -= 10;
   text("Each dimension is scored from 0 to 100 from the questions that applied to your business. Answers marked not applicable or unsure are excluded rather than counted against you.", { size: 8.5, color: MUTED });
 
-  // ---------- Detail ----------
+  // ---------- Tailored pages ----------
   newPage();
   const a = result.answers;
-  heading("What you told us");
-  const row = (name, values) => {
-    if (!values.length) return;
-    label(name);
-    for (const v of values) text(`•  ${v}`, { size: 10.5, gap: 2 });
-    y -= 6;
+  const numbered = (n, title, body) => {
+    need(70); y -= 4;
+    page.drawText(String(n), { x: M, y: y - 20, size: 24, font: serif, color: GOLD });
+    const x = M + 32, width = W - 2 * M - 32;
+    text(title, { font: serif, size: 13.5, color: NAVY, x, width, leading: 1.25, gap: 3 });
+    text(body, { x, width, size: 10.2, gap: 9 });
   };
-  row("Industry and size", [...answerLabels("industry", a), ...answerLabels("company_size", a).map((s) => `${s} employees`)]);
-  row("Business objectives for the next 12 months", answerLabels("objectives", a));
-  const challenges = [...answerLabels("priority_problem", a).map((s) => `Priority to solve: ${s}`)];
-  if (a.priority_detail) challenges.push(`In your words: "${a.priority_detail}"`);
-  row("Identified business challenges", challenges);
-  row("Barriers to adopting new technology", answerLabels("barriers", a));
-  row("Preferred timeline", answerLabels("timeline", a));
 
-  heading("Top modernization opportunities");
-  if (!result.opportunities.length) {
+  heading(`Key takeaways for ${contact.company}`);
+  if (insights.takeaways.length) insights.takeaways.forEach((t, i) => numbered(i + 1, t.title, t.body));
+  else text("Your answers did not single out specific takeaways. A consultation is the quickest way to add detail.");
+  if (insights.strengths.length) { label("What is already working"); text(`Your strongest areas: ${insights.strengths.join(", ")}. These are foundations to build on, not areas to change.`); }
+
+  heading(`How ${insights.industry.label} are using AI`, 110);
+  text("Common, established applications in your industry. Those marked with a gold bar relate directly to the opportunities identified for your business.", { size: 9.5, color: MUTED });
+  for (const item of insights.industry.items) {
+    const lines = wrap(item.how, sans, 10.2, W - 2 * M - 14).length;
+    need(26 + lines * 15);
+    const top = y;
+    text(item.title, { font: bold, size: 11, color: NAVY, x: M + 14, width: W - 2 * M - 14, gap: 2 });
+    text(item.how, { size: 10.2, x: M + 14, width: W - 2 * M - 14, gap: 9 });
+    if (item.matches) page.drawRectangle({ x: M, y: y + 9, width: 3, height: top - y - 13, color: GOLD });
+  }
+  text("General descriptions of common practice, provided for context. They are not AIM Louisiana client results and do not predict results for your business.", { size: 8.5, color: MUTED });
+
+  heading("What published research shows", 120);
+  for (const r of insights.research) {
+    need(80);
+    text(r.finding, { font: bold, size: 10.5, color: NAVY, gap: 3 });
+    text(r.relevance, { size: 10.2, gap: 3 });
+    text(`Source: ${r.source}`, { size: 8.5, color: MUTED, gap: 10 });
+  }
+  text("Independent research summarised by AIM Louisiana. The studies were conducted in other organisations and settings; their results are not AIM Louisiana client results and do not predict yours.", { size: 8.5, color: MUTED });
+
+  heading("Your top modernization opportunities", 210);
+  if (!insights.opportunities.length) {
     text("Your answers describe business processes that are already working well, so no specific opportunity areas stood out. A consultation can confirm where further gains are realistic.");
   }
-  result.opportunities.forEach((o, i) => {
-    need(96);
+  insights.opportunities.forEach((o, i) => {
+    need(150);
     y -= 6;
     page.drawText(String(i + 1), { x: M, y: y - 22, size: 26, font: serif, color: GOLD });
     const x = M + 34, width = W - 2 * M - 34;
-    text(o.title, { font: serif, size: 14.5, color: NAVY, x, width, leading: 1.25, gap: 4 });
-    text(o.summary, { x, width, color: MUTED, size: 10, gap: 4 });
-    text(`A practical example: ${o.recommendation}`, { x, width, gap: 10 });
+    text(o.title, { font: serif, size: 14.5, color: NAVY, x, width, leading: 1.25, gap: 5 });
+    const part = (name, body) => { if (!body) return; need(44); y -= 12; page.drawText(name.toUpperCase(), { x, y, size: 7.5, font: bold, color: MUTED, characterSpacing: 1 }); y -= 2; text(body, { x, width, size: 10.2, gap: 5 }); };
+    part("Why this stood out", o.why || o.summary);
+    part("In a business like yours", o.inYourIndustry);
+    part("What it could look like", o.recommendation);
+    part("A first step you can take this week", o.firstStep);
+    y -= 8;
   });
-
-  heading("Recommended implementation priorities");
-  if (result.opportunities.length) {
-    text("Based on the strength of the evidence in your answers, we would suggest examining these areas in this order:", { gap: 6 });
-    result.opportunities.forEach((o, i) => text(`${i + 1}.  ${o.title}`, { font: bold, color: NAVY, gap: 3 }));
-    y -= 6;
-    text("The right order for your business also depends on cost, staff availability and the systems you already own. Those are confirmed in a consultation, not by this self-assessment.");
-  } else {
-    text("No single area stood out as a priority. A consultation is the best next step if you would like a second opinion.");
+  if (insights.paperwork && !insights.takeaways.some((t) => t.body.includes(insights.paperwork.text))) {
+    label("Field paperwork, from your answers"); text(`${insights.paperwork.text} ${insights.paperwork.caveat}`);
   }
 
-  heading("Suggested next steps");
-  text("1.  Share this report with the people who run sales, operations and administration, and check that it matches their experience.", { gap: 4 });
-  text("2.  Choose the one opportunity that would matter most in the next 90 days.", { gap: 4 });
-  text("3.  Reserve a complimentary preliminary consultation with a Louisiana-based consultant. It runs about 45 to 60 minutes, on-site or virtual, with no purchase obligation.", { gap: 6 });
+  if (insights.barriers.length) {
+    heading("The barriers you named", 80);
+    for (const b of insights.barriers) {
+      const cut = b.indexOf(". ");
+      need(50);
+      text(b.slice(0, cut + 1), { font: bold, size: 10.5, color: NAVY, gap: 2 });
+      text(b.slice(cut + 2), { size: 10.2, gap: 8 });
+    }
+  }
+
+  heading("Recommended priorities and next steps");
+  if (insights.opportunities.length) {
+    text("Based on the strength of the evidence in your answers, we suggest examining these areas in this order:", { gap: 6 });
+    insights.opportunities.forEach((o, i) => text(`${i + 1}.  ${o.title}`, { font: bold, color: NAVY, gap: 3 }));
+    y -= 6;
+    text("The right order also depends on cost, staff availability and the systems you already own. Those are confirmed in a consultation, not by this self-assessment.", { gap: 10 });
+  }
+  insights.nextSteps.forEach((step, i) => text(`${i + 1}.  ${step}`, { gap: 4 }));
+  y -= 4;
+  text("The preliminary consultation runs about 45 to 60 minutes, on-site or virtual, with no purchase obligation.", { gap: 6 });
   const consult = bookingUrl || `${siteUrl}/consultation/`;
   text(`Reserve a consultation: ${consult}`, { font: bold, color: NAVY, gap: 10 });
 
-  heading("Methodology and limitations");
+  heading("What you told us", 90);
+  const row = (name, values) => { if (!values.length) return; need(40); label(name); text(values.join("  \u2022  "), { size: 10.2, gap: 4 }); };
+  row("Industry and size", [...answerLabels("industry", a), ...answerLabels("company_size", a).map((v) => `${v} employees`)]);
+  row("Objectives for the next 12 months", answerLabels("objectives", a));
+  row("Priority to solve", answerLabels("priority_problem", a));
+  if (a.priority_detail) row("In your words", [`"${a.priority_detail}"`]);
+  row("Barriers to adopting new technology", answerLabels("barriers", a));
+  row("Current use of AI", answerLabels("ai_adoption", a));
+  row("Preferred timeline", answerLabels("timeline", a));
+
+  heading("Methodology and limitations", 120);
   text(`This report is a preliminary self-assessment developed by AIM Louisiana. It is based only on the answers submitted on ${dateLabel} and has not been independently verified. It is not a government standard, an industry certification or an independently validated benchmark.`, { size: 9.5 });
-  text("The overall index is the average of the applicable dimension scores. Each dimension score is the average of the answers given to its questions on a fixed scale. Industry, company size, objectives, barriers, timeline and current use of AI are recorded for context and do not change the index. No AI model is used to calculate scores.", { size: 9.5 });
-  text("The opportunities described are examples of what may be possible. They are not promises of savings, revenue or any other result, and this report contains no financial estimates.", { size: 9.5 });
+  text("The overall index is the average of the applicable dimension scores. Each dimension score is the average of the answers given to its questions on a fixed scale. Industry, company size, objectives, barriers, timeline and current use of AI are recorded for context and do not change the index. No AI model is used to calculate scores or to write this report: every statement about your business is drawn from an answer you gave.", { size: 9.5 });
+  text("The opportunities, industry applications and research findings described are examples of what may be possible. They are not promises of savings, revenue or any other result. The only calculation in this report is of time currently spent, using ranges you selected; it is not a savings estimate.", { size: 9.5 });
   text(`Question set ${result.questionSetVersion}  ·  Scoring method ${result.scoringVersion}`, { size: 8.5, color: MUTED });
 
   // ---------- Footers ----------
