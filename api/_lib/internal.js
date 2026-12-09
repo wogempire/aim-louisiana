@@ -7,6 +7,8 @@ import { QUESTIONS } from "../../assets/assessment/questions.js";
 export const SOLUTION_CATEGORIES = {
   commercial_pipeline: "Industrial Demand Engine",
   quoting_followup: "QuoteFlow",
+  communications: "Managed Media & Communications",
+  workflow_coordination: "Custom AI modernization",
   field_documentation: "FieldIntake HQ",
   knowledge_capture: "Company Mind Industrial",
   admin_automation: "Inbox Intelligence",

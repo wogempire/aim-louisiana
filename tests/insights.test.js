@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scoreAssessment } from "../assets/assessment/scoring.js";
 import { QUESTIONS } from "../assets/assessment/questions.js";
-import { buildInsights, fieldPaperworkHours, industryPatterns, RESEARCH } from "../api/_lib/insights.js";
+import { buildInsights, fieldPaperworkHours, sectorPatterns, RESEARCH } from "../api/_lib/insights.js";
 import { buildReportPdf } from "../api/_lib/pdf.js";
 
-const base = { industry: "oilfield", company_size: "51_100", objectives: ["acquire_customers", "reduce_costs"], customer_acquisition: "referrals", sales_operations: "spreadsheets", admin_workload: "daily", field_employees: "26_50", field_documentation: "paper", reporting_delays: "frequently", paperwork_time: "30_60", knowledge: "people", systems_integration: "manual_transfers", ai_adoption: "experimenting", barriers: ["cost", "where_to_begin"], priority_problem: "field_docs", timeline: "30_90_days" };
+const base = { industry: "industrial", company_size: "51_100", objectives: ["acquire_customers", "reduce_costs"], customer_acquisition: "referrals", sales_operations: "spreadsheets", admin_workload: "daily", workflow_coordination: "paper", field_employees: "26_50", field_documentation: "paper", reporting_delays: "frequently", paperwork_time: "30_60", knowledge: "people", systems_integration: "manual_transfers", ai_adoption: "experimenting", barriers: ["cost", "where_to_begin"], priority_problem: "field_docs", timeline: "30_90_days" };
 const contact = { fullName: "Test Person", company: "Bayou Field Services, LLC" };
 const insightsFor = (answers) => { const r = scoreAssessment(answers); return { r, i: buildInsights(r, contact) }; };
 
@@ -37,17 +37,22 @@ test("each opportunity explains why it stood out, in their industry, with a firs
   const { i } = insightsFor(base);
   const field = i.opportunities.find((o) => o.id === "field_documentation");
   assert.match(field.why, /handwritten notes or paper forms/);
-  assert.match(field.why, /frequently affects invoicing/);
-  assert.match(field.inYourIndustry, /field ticket/);
+  assert.match(field.why, /frequently affects billing or reporting/);
+  assert.match(field.inYourSector, /field ticket/);
   for (const o of i.opportunities) assert.ok(o.firstStep && o.why);
-  assert.equal(insightsFor({ ...base, industry: "professional" }).i.opportunities[0].inYourIndustry, null, "no invented industry example where none is written");
+  assert.equal(insightsFor({ ...base, industry: "other" }).i.opportunities[0].inYourSector, null, "no invented sector example where none is written");
+  const faith = insightsFor({ ...base, industry: "faith", field_employees: "none", priority_problem: "communications" }).i;
+  assert.equal(faith.opportunities[0].id, "communications");
+  assert.match(faith.opportunities[0].inYourSector, /weekly newsletter/);
+  assert.match(faith.opportunities[0].why, /^You named "keep up with newsletters, media and communications"/);
 });
 
-test("industry applications put the relevant ones first and never name a company or a result", () => {
-  const p = industryPatterns("oilfield", ["field_documentation"]);
+test("sector applications put the relevant ones first and never name an organization or a result", () => {
+  const p = sectorPatterns("industrial", ["field_documentation"]);
   assert.equal(p.items.length, 3); assert.equal(p.items[0].title, "Field tickets by voice or text"); assert.equal(p.items[0].matches, true);
+  assert.deepEqual(sectorPatterns("faith", ["communications"]).items.slice(0, 2).map((x) => x.title), ["Weekly member newsletters", "Sermon-based content and devotionals"]);
   for (const q of QUESTIONS.find((x) => x.id === "industry").options) {
-    const set = industryPatterns(q.id, []);
+    const set = sectorPatterns(q.id, []);
     assert.equal(set.items.length, 3, q.id);
     assert.ok(!/\d+\s?%|\$\d/.test(JSON.stringify(set)), `${q.id} patterns must not contain figures`);
   }
@@ -56,7 +61,7 @@ test("industry applications put the relevant ones first and never name a company
 test("research findings come only from the fixed, sourced list", () => {
   const all = Object.values(RESEARCH);
   for (const r of all) assert.ok(r.finding && r.relevance && /\b20\d\d\b/.test(r.source));
-  for (const industry of ["manufacturing", "professional", "other"]) for (const priority of ["knowledge", "paperwork", "other"]) {
+  for (const industry of ["industrial", "faith", "other"]) for (const priority of ["knowledge", "paperwork", "other"]) {
     const { i } = insightsFor({ ...base, industry, priority_problem: priority });
     assert.equal(i.research.length, 3);
     for (const r of i.research) assert.ok(all.includes(r));
@@ -66,15 +71,15 @@ test("research findings come only from the fixed, sourced list", () => {
 });
 
 test("insights contain no internal product names and no savings or revenue claims", () => {
-  const text = JSON.stringify(insightsFor(base).i) + JSON.stringify(insightsFor({ ...base, industry: "equipment", priority_problem: "connect_systems" }).i);
-  for (const name of ["QuoteFlow", "FieldIntake", "Company Mind", "Inbox Intelligence", "SmartOrder", "Industrial Demand Engine"]) assert.ok(!text.includes(name), name);
+  const text = JSON.stringify(insightsFor(base).i) + JSON.stringify(insightsFor({ ...base, industry: "faith", priority_problem: "communications" }).i);
+  for (const name of ["QuoteFlow", "FieldIntake", "Company Mind", "Inbox Intelligence", "SmartOrder", "Industrial Demand Engine", "Managed Media"]) assert.ok(!text.includes(name), name);
   assert.ok(!/you (will|could|would) save|\$\s?\d/i.test(text));
 });
 
 test("the report builds for every industry and for edge cases", async () => {
   const cases = QUESTIONS.find((x) => x.id === "industry").options.map((o) => ({ ...base, industry: o.id }));
-  cases.push({ industry: "equipment", company_size: "11_25", objectives: ["profitability"], customer_acquisition: "predictable", sales_operations: "integrated", admin_workload: "little", field_employees: "none", knowledge: "centralized", systems_integration: "integrated", ai_adoption: "selected", barriers: ["time"], priority_problem: "other", timeline: "exploring" });
-  cases.push({ industry: "other", company_size: "1_10", objectives: ["profitability"], customer_acquisition: "na", sales_operations: "na", admin_workload: "daily", field_employees: "none", knowledge: "people", systems_integration: "unsure", ai_adoption: "unsure", barriers: ["cost", "expertise", "where_to_begin", "employee_adoption", "security", "time", "software_limits", "trusted_partner"], priority_problem: "other", priority_detail: "x".repeat(600), timeline: "six_months" });
+  cases.push({ industry: "hospitality", company_size: "11_25", objectives: ["profitability"], customer_acquisition: "predictable", sales_operations: "integrated", admin_workload: "little", workflow_coordination: "automated", field_employees: "none", knowledge: "centralized", systems_integration: "integrated", ai_adoption: "selected", barriers: ["time"], priority_problem: "other", timeline: "exploring" });
+  cases.push({ industry: "other", company_size: "1_10", objectives: ["profitability"], customer_acquisition: "na", sales_operations: "na", admin_workload: "daily", workflow_coordination: "unsure", field_employees: "none", knowledge: "people", systems_integration: "unsure", ai_adoption: "unsure", barriers: ["cost", "expertise", "where_to_begin", "employee_adoption", "security", "time", "software_limits", "trusted_partner"], priority_problem: "other", priority_detail: "x".repeat(600), timeline: "six_months" });
   for (const answers of cases) {
     const { r, i } = insightsFor(answers);
     const pdf = await buildReportPdf({ contact, result: r, insights: i, dateLabel: "December 8, 2026", bookingUrl: "", siteUrl: "https://aimlouisiana.org" });

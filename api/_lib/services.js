@@ -55,17 +55,17 @@ export async function sendReportEmail({ to, name, company, pdfBase64, filename, 
   const consult = bookingUrl || `${siteUrl}/consultation/`;
   const html = `<div style="font-family:Georgia,serif;color:#142C43;max-width:560px">
 <p style="font-family:Arial,sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#4F5961">AIM Louisiana</p>
-<h1 style="font-size:26px;line-height:1.2">Your Business Modernization Report</h1>
-<p style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6">${esc(name)}, your report for ${esc(company)} is attached as a PDF.</p>
+<h1 style="font-size:26px;line-height:1.2">Your Organizational Modernization Roadmap</h1>
+<p style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6">${esc(name)}, your roadmap for ${esc(company)} is attached as a PDF.</p>
 <p style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6">If you would like to talk it through, a Louisiana-based consultant can meet with you on-site or virtually. The preliminary consultation is complimentary and carries no purchase obligation.</p>
 <p style="font-family:Arial,sans-serif;font-size:16px"><a href="${esc(consult)}" style="color:#142C43;font-weight:bold">Reserve a complimentary consultation</a></p>
 <hr style="border:0;border-top:1px solid #D9D6CC;margin:28px 0">
-<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#4F5961">You are receiving this because you requested a report at aimlouisiana.org. AIM Louisiana is an independent, privately operated initiative of AI GET IT NOW. It is not a government program. The report is a preliminary self-assessment, not a certification or independently validated benchmark.</p></div>`;
+<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#4F5961">You are receiving this because you requested a roadmap at aimlouisiana.org. AIM Louisiana is an independent, privately operated initiative of AI GET IT NOW. It is not a government program. The roadmap is a preliminary self-assessment, not a certification or independently validated benchmark.</p></div>`;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: process.env.REPORT_FROM_EMAIL, to: [to], reply_to: process.env.REPORT_REPLY_TO || undefined, subject: "Your AIM Louisiana Business Modernization Report", html, attachments: [{ filename, content: pdfBase64 }] }),
+      body: JSON.stringify({ from: process.env.REPORT_FROM_EMAIL, to: [to], reply_to: process.env.REPORT_REPLY_TO || undefined, subject: "Your AIM Louisiana Organizational Modernization Roadmap", html, attachments: [{ filename, content: pdfBase64 }] }),
       signal: AbortSignal.timeout(10000),
     });
     const data = await res.json().catch(() => null);

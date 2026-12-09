@@ -1,13 +1,13 @@
 # AIM Louisiana
 
-Website for **aimlouisiana.org**: an independent, privately operated business modernization initiative of AI GET IT NOW. Not a government program.
+Website for **aimlouisiana.org**: an independent, privately operated modernization initiative for Louisiana businesses, institutions and community organizations of AI GET IT NOW. Not a government program.
 
 | Route | What it is |
 |---|---|
 | `/` | Statewide homepage |
 | `/acadiana/` | AIM Acadiana, the first regional initiative |
-| `/assessment/` | The Louisiana Business Modernization Index (16 questions, one at a time) |
-| `/results/` | Immediate results, plus the optional detailed-report request |
+| `/assessment/` | The Louisiana Organizational Modernization Index (17 questions, worded per sector, one at a time) |
+| `/results/` | Immediate results, plus the optional emailed roadmap request |
 | `/consultation/` | Direct consultation scheduling (no assessment required) |
 | `/privacy/` | Privacy notice |
 | `/api/report` | Saves a report request, generates the PDF, emails it |
@@ -47,7 +47,9 @@ Edit `assets/assessment/questions.js`. Each scored option carries a `score` from
 
 If you change wording or options, bump `QUESTION_SET_VERSION`. If you change any score or the method, bump `SCORING_VERSION` in `scoring.js`. Both versions are saved with every result so older results stay interpretable. Run `npm test` afterwards.
 
-Scoring rules, in short: a dimension is the mean of its answered questions; the index is the mean of dimensions that have data (at least two); AI adoption, industry, size, objectives, barriers and timeline never change the index.
+Scoring rules, in short: a dimension is the mean of its answered questions; the index is the mean of dimensions that have data (at least two); AI adoption, organization type, size, objectives, barriers and timeline never change the index.
+
+Sectors: the first question sets the organization type. `bySector` in `questions.js` re-words later questions for that sector, and `scoring.js` and `api/_lib/insights.js` re-word opportunities and roadmap content. Wording changes never alter option ids or scores, so every sector is scored on the same scale. A sector chosen on the homepage is kept in `sessionStorage` (`aim.sector`) and pre-selects the first answer.
 
 Internal solution names live only in `api/_lib/internal.js` and the database. Public text describes outcomes.
 

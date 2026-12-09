@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   // 1. Save (only if a database is configured).
   const save = await saveSubmission({
     contact, marketing_consent: body.marketingConsent === true,
-    consent_text: "Optional: I would also like occasional email from AIM Louisiana about business modernization. This is not required to receive my report.",
+    consent_text: "Optional: I would also like occasional email from AIM Louisiana about modernization. This is not required to receive my roadmap.",
     answers: result.answers, question_set_version: result.questionSetVersion, scoring_version: result.scoringVersion,
     overall: result.overall, category: result.category?.id ?? null,
     dimensions: Object.fromEntries(Object.values(result.dimensions).map((d) => [d.id, { score: d.score, answered: d.answered, reason: d.reason }])),
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
   let pdfBase64 = null;
   try { pdfBase64 = Buffer.from(await buildReportPdf({ contact, result, insights: buildInsights(result, contact), dateLabel, bookingUrl, siteUrl })).toString("base64"); }
   catch (err) { console.error("report pdf failed", err?.message); }
-  const filename = `AIM-Louisiana-Modernization-Report-${contact.company.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "Report"}.pdf`;
+  const filename = `AIM-Louisiana-Modernization-Roadmap-${contact.company.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "Roadmap"}.pdf`;
 
   // 3. Email it (only if an email provider is configured and the PDF exists).
   let email = { configured: emailConfigured(), accepted: false };

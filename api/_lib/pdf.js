@@ -1,4 +1,4 @@
-// AIM Louisiana — Business Modernization Report (PDF), generated server-side with pdf-lib.
+// AIM Louisiana — Organizational Modernization Roadmap (PDF), generated server-side with pdf-lib.
 // The report states only what the visitor answered and what the published scoring method
 // derives from it. It contains no savings figures, revenue projections or outcome claims.
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
@@ -13,9 +13,9 @@ const safe = (s) => String(s ?? "").replace(/\u00B7/g, "\u2022").replace(/[‘�
 
 export async function buildReportPdf({ contact, result, insights, dateLabel, bookingUrl, siteUrl }) {
   const doc = await PDFDocument.create();
-  doc.setTitle("AIM Louisiana — Business Modernization Report");
+  doc.setTitle("AIM Louisiana — Organizational Modernization Roadmap");
   doc.setAuthor("AIM Louisiana (AI GET IT NOW)");
-  doc.setSubject(`Business Modernization Report for ${safe(contact.company)}`);
+  doc.setSubject(`Organizational Modernization Roadmap for ${safe(contact.company)}`);
   const serif = await doc.embedFont(StandardFonts.TimesRomanBold);
   const sans = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -58,8 +58,8 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
   page.drawRectangle({ x: 0, y: H - 266, width: W, height: 4, color: GOLD });
   page.drawText("AIM LOUISIANA", { x: M, y: H - 70, size: 10, font: bold, color: GOLD, characterSpacing: 2 });
   page.drawText("ACCELERATE  ·  INNOVATE  ·  MODERNIZE", { x: M, y: H - 86, size: 7.5, font: sans, color: WHITE, characterSpacing: 1.4 });
-  page.drawText("Business Modernization", { x: M, y: H - 138, size: 36, font: serif, color: WHITE });
-  page.drawText("Report", { x: M, y: H - 176, size: 36, font: serif, color: WHITE });
+  page.drawText("Organizational Modernization", { x: M, y: H - 138, size: 36, font: serif, color: WHITE });
+  page.drawText("Roadmap", { x: M, y: H - 176, size: 36, font: serif, color: WHITE });
   const company = wrap(contact.company, bold, 14, W - 2 * M).slice(0, 2);
   company.forEach((line, i) => page.drawText(line, { x: M, y: H - 212 - i * 18, size: 14, font: bold, color: WHITE }));
   page.drawText(safe(`Prepared for ${contact.fullName}  ·  ${dateLabel}`).slice(0, 110), { x: M, y: H - 248, size: 9.5, font: sans, color: WHITE });
@@ -94,7 +94,7 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
     y -= 6;
   }
   y -= 6; rule(); y -= 10;
-  text("Each dimension is scored from 0 to 100 from the questions that applied to your business. Answers marked not applicable or unsure are excluded rather than counted against you.", { size: 8.5, color: MUTED });
+  text("Each dimension is scored from 0 to 100 from the questions that applied to your organization. Answers marked not applicable or unsure are excluded rather than counted against you.", { size: 8.5, color: MUTED });
 
   // ---------- Tailored pages ----------
   newPage();
@@ -112,9 +112,9 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
   else text("Your answers did not single out specific takeaways. A consultation is the quickest way to add detail.");
   if (insights.strengths.length) { label("What is already working"); text(`Your strongest areas: ${insights.strengths.join(", ")}. These are foundations to build on, not areas to change.`); }
 
-  heading(`How ${insights.industry.label} are using AI`, 110);
-  text("Common, established applications in your industry. Those marked with a gold bar relate directly to the opportunities identified for your business.", { size: 9.5, color: MUTED });
-  for (const item of insights.industry.items) {
+  heading(`How ${insights.sector.label} are using AI`, 110);
+  text("Common, established applications in your sector. Those marked with a gold bar relate directly to the opportunities identified for your organization.", { size: 9.5, color: MUTED });
+  for (const item of insights.sector.items) {
     const lines = wrap(item.how, sans, 10.2, W - 2 * M - 14).length;
     need(26 + lines * 15);
     const top = y;
@@ -122,7 +122,7 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
     text(item.how, { size: 10.2, x: M + 14, width: W - 2 * M - 14, gap: 9 });
     if (item.matches) page.drawRectangle({ x: M, y: y + 9, width: 3, height: top - y - 13, color: GOLD });
   }
-  text("General descriptions of common practice, provided for context. They are not AIM Louisiana client results and do not predict results for your business.", { size: 8.5, color: MUTED });
+  text("General descriptions of common practice, provided for context. They are not AIM Louisiana client results and do not predict results for your organization.", { size: 8.5, color: MUTED });
 
   heading("What published research shows", 120);
   for (const r of insights.research) {
@@ -135,7 +135,7 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
 
   heading("Your top modernization opportunities", 210);
   if (!insights.opportunities.length) {
-    text("Your answers describe business processes that are already working well, so no specific opportunity areas stood out. A consultation can confirm where further gains are realistic.");
+    text("Your answers describe processes that are already working well, so no specific opportunity areas stood out. A consultation can confirm where further gains are realistic.");
   }
   insights.opportunities.forEach((o, i) => {
     need(150);
@@ -145,7 +145,7 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
     text(o.title, { font: serif, size: 14.5, color: NAVY, x, width, leading: 1.25, gap: 5 });
     const part = (name, body) => { if (!body) return; need(44); y -= 12; page.drawText(name.toUpperCase(), { x, y, size: 7.5, font: bold, color: MUTED, characterSpacing: 1 }); y -= 2; text(body, { x, width, size: 10.2, gap: 5 }); };
     part("Why this stood out", o.why || o.summary);
-    part("In a business like yours", o.inYourIndustry);
+    part("In an organization like yours", o.inYourSector);
     part("What it could look like", o.recommendation);
     part("A first step you can take this week", o.firstStep);
     y -= 8;
@@ -179,7 +179,7 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
 
   heading("What you told us", 90);
   const row = (name, values) => { if (!values.length) return; need(40); label(name); text(values.join("  \u2022  "), { size: 10.2, gap: 4 }); };
-  row("Industry and size", [...answerLabels("industry", a), ...answerLabels("company_size", a).map((v) => `${v} employees`)]);
+  row("Organization type and size", [...answerLabels("industry", a), ...answerLabels("company_size", a).map((v) => `${v} people`)]);
   row("Objectives for the next 12 months", answerLabels("objectives", a));
   row("Priority to solve", answerLabels("priority_problem", a));
   if (a.priority_detail) row("In your words", [`"${a.priority_detail}"`]);
@@ -188,9 +188,9 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
   row("Preferred timeline", answerLabels("timeline", a));
 
   heading("Methodology and limitations", 120);
-  text(`This report is a preliminary self-assessment developed by AIM Louisiana. It is based only on the answers submitted on ${dateLabel} and has not been independently verified. It is not a government standard, an industry certification or an independently validated benchmark.`, { size: 9.5 });
-  text("The overall index is the average of the applicable dimension scores. Each dimension score is the average of the answers given to its questions on a fixed scale. Industry, company size, objectives, barriers, timeline and current use of AI are recorded for context and do not change the index. No AI model is used to calculate scores or to write this report: every statement about your business is drawn from an answer you gave.", { size: 9.5 });
-  text("The opportunities, industry applications and research findings described are examples of what may be possible. They are not promises of savings, revenue or any other result. The only calculation in this report is of time currently spent, using ranges you selected; it is not a savings estimate.", { size: 9.5 });
+  text(`This roadmap is a preliminary self-assessment developed by AIM Louisiana. It is based only on the answers submitted on ${dateLabel} and has not been independently verified. It is not a government standard, an industry certification or an independently validated benchmark.`, { size: 9.5 });
+  text("The overall index is the average of the applicable dimension scores. Each dimension score is the average of the answers given to its questions on a fixed scale. Organization type, size, objectives, barriers, timeline and current use of AI are recorded for context and do not change the index. No AI model is used to calculate scores or to write this roadmap: every statement about your organization is drawn from an answer you gave. Scores are not compared with any statewide or industry benchmark.", { size: 9.5 });
+  text("The opportunities, sector applications and research findings described are examples of what may be possible. They are not promises of savings, revenue or any other result. The only calculation in this roadmap is of time currently spent, using ranges you selected; it is not a savings estimate.", { size: 9.5 });
   text(`Question set ${result.questionSetVersion}  ·  Scoring method ${result.scoringVersion}`, { size: 8.5, color: MUTED });
 
   // ---------- Footers ----------

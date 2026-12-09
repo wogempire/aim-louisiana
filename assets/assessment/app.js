@@ -1,5 +1,5 @@
 // Assessment flow: one question at a time, answers kept in sessionStorage for this tab.
-import { visibleQuestions, sanitizeAnswers, isComplete } from "./scoring.js";
+import { visibleQuestions, sanitizeAnswers, isComplete, localized, sectorOf, isSector } from "./scoring.js";
 
 const KEY = "aim.assessment";
 const $ = (id) => document.getElementById(id);
@@ -20,6 +20,14 @@ function load() {
   return { answers: {}, position: 0, startedAt: null, completedAt: null };
 }
 let state = load();
+
+// A sector chosen on the homepage (or passed as ?sector=) pre-selects the first answer.
+try {
+  const fromUrl = new URLSearchParams(location.search).get("sector");
+  if (isSector(fromUrl)) sessionStorage.setItem("aim.sector", fromUrl);
+  const remembered = sessionStorage.getItem("aim.sector");
+  if (isSector(remembered) && !state.answers.industry) state.answers.industry = remembered;
+} catch {}
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
 const intro = $("intro"), flow = $("flow"), form = $("question-form"), box = $("question");
@@ -35,7 +43,7 @@ function answered(q) {
 function render(focus = true) {
   const questions = currentQuestions();
   state.position = Math.max(0, Math.min(state.position, questions.length - 1));
-  const q = questions[state.position];
+  const q = localized(questions[state.position], sectorOf(state.answers));
   const total = questions.length;
   label.textContent = `Question ${state.position + 1} of ${total}`;
   const pct = Math.round((state.position / total) * 100);
@@ -61,7 +69,7 @@ function render(focus = true) {
     const ta = el("textarea", { class: "input", id: q.freeText.id, maxlength: q.freeText.maxLength, rows: "3" });
     ta.value = state.answers[q.freeText.id] || "";
     ta.addEventListener("input", () => { const v = ta.value.trim(); if (v) state.answers[q.freeText.id] = v; else delete state.answers[q.freeText.id]; save(); });
-    fieldset.append(el("div", { class: "field" }, [el("label", { for: q.freeText.id, text: q.freeText.label }), ta, el("span", { class: "hint", text: "Please do not include confidential business or employee information." })]));
+    fieldset.append(el("div", { class: "field" }, [el("label", { for: q.freeText.id, text: q.freeText.label }), ta, el("span", { class: "hint", text: q.freeText.hint })]));
   }
   box.replaceChildren(fieldset);
 
@@ -75,6 +83,7 @@ function render(focus = true) {
       state.answers[q.id] = picked[0];
     }
     state.completedAt = null;
+    if (q.id === "industry") { try { sessionStorage.setItem("aim.sector", state.answers.industry); } catch {} }
     save();
     next.disabled = !answered(q);
   });
@@ -117,7 +126,7 @@ $("restart").addEventListener("click", () => {
   state = { answers: {}, position: 0, startedAt: Date.now(), completedAt: null }; save();
   window.aimTrack?.("assessment_started"); show();
 });
-if (Object.keys(state.answers).length) {
+if (state.startedAt && Object.keys(state.answers).length) {
   $("start").textContent = state.completedAt ? "Review my answers" : "Continue where I left off";
   $("restart").hidden = false;
 }

@@ -22,10 +22,10 @@ if (!state || !isComplete(answers)) {
   $("results").hidden = false;
 
   const headlines = {
-    significant: "Your business has significant opportunities to modernize.",
-    developing: "Your business has opportunities to modernize.",
-    established: "Your business has an established foundation to build on.",
-    advanced: "Your business has an advanced modernization foundation.",
+    significant: "Your organization has significant opportunities to modernize.",
+    developing: "Your organization has opportunities to modernize.",
+    established: "Your organization has an established foundation to build on.",
+    advanced: "Your organization has an advanced modernization foundation.",
   };
   if (r.overall === null) {
     $("headline").textContent = "We need a little more information to calculate your index.";
@@ -43,7 +43,7 @@ if (!state || !isComplete(answers)) {
 
   $("dims").replaceChildren(...Object.values(r.dimensions).map((d) => {
     if (d.score === null) {
-      const why = d.reason === "not_applicable" ? "Not applicable to your business" : "Not enough information to score";
+      const why = d.reason === "not_applicable" ? "Not applicable to your organization" : "Not enough information to score";
       return el("li", {}, [el("span", { class: "name", text: d.label }), el("span", { class: "na", text: why })]);
     }
     const fill = el("i"); fill.style.width = d.score + "%";
@@ -75,7 +75,7 @@ if (!state || !isComplete(answers)) {
     $("f-name").focus(); window.aimTrack?.("report_form_opened");
   });
 
-  const required = { fullName: "Enter your full name.", company: "Enter your company name.", email: "Enter a valid business email address.", position: "Enter your position.", location: "Enter your parish or business location." };
+  const required = { fullName: "Enter your full name.", company: "Enter your organization name.", email: "Enter a valid business email address.", position: "Enter your position.", location: "Enter your parish or business location." };
   function validate(data) {
     const errors = {};
     for (const [k, msg] of Object.entries(required)) if (!String(data[k] || "").trim()) errors[k] = msg;
@@ -111,15 +111,15 @@ if (!state || !isComplete(answers)) {
       elapsedMs: Date.now() - shownAt,
       utm,
     };
-    submit.disabled = true; submit.textContent = "Preparing your report…";
+    submit.disabled = true; submit.textContent = "Preparing your roadmap…";
     window.aimTrack?.("report_requested");
     let res, body = null;
     try {
       res = await fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
       body = await res.json().catch(() => null);
     } catch {}
-    submit.disabled = false; submit.textContent = "Send my report";
-    if (!res || !body) { errorBox.textContent = "We could not reach the report service. Nothing was saved or sent. Please try again in a moment."; return; }
+    submit.disabled = false; submit.textContent = "Send my roadmap";
+    if (!res || !body) { errorBox.textContent = "We could not reach the roadmap service. Nothing was saved or sent. Please try again in a moment."; return; }
     if (!res.ok) {
       if (body.fields) showErrors(body.fields);
       errorBox.textContent = body.message || "We could not process this request. Nothing was saved or sent.";
@@ -133,11 +133,11 @@ if (!state || !isComplete(answers)) {
     const parts = [];
     const emailed = body.email?.accepted === true, saved = body.saved === true;
     if (emailed) window.aimTrack?.("report_delivery_accepted");
-    parts.push(el("h3", { class: "h3", text: emailed ? "Your report is on its way." : "Your report is ready." }));
-    if (emailed) parts.push(el("p", { class: "status", text: `Our email provider accepted your report for delivery to ${email}. If it does not arrive within a few minutes, check your spam folder.` }));
+    parts.push(el("h3", { class: "h3", text: emailed ? "Your roadmap is on its way." : "Your roadmap is ready." }));
+    if (emailed) parts.push(el("p", { class: "status", text: `Our email provider accepted your roadmap for delivery to ${email}. If it does not arrive within a few minutes, check your spam folder.` }));
     else parts.push(el("p", { class: "status warn", text: body.email?.configured === false
-      ? "Email delivery is not set up on this site yet, so your report was not emailed. You can download it below."
-      : "Your report could not be emailed just now. You can download it below." }));
+      ? "Email delivery is not set up on this site yet, so your roadmap was not emailed. You can download it below."
+      : "Your roadmap could not be emailed just now. You can download it below." }));
     if (!saved) parts.push(el("p", { class: "status warn", text: body.database?.configured === false
       ? "Record keeping is not set up on this site yet, so your request was not saved and nobody at AIM Louisiana has been notified. To speak with a consultant, please use the consultation page."
       : "We could not save your request, so nobody at AIM Louisiana has been notified. To speak with a consultant, please use the consultation page." }));
@@ -145,9 +145,9 @@ if (!state || !isComplete(answers)) {
     if (body.pdfBase64) {
       const bytes = Uint8Array.from(atob(body.pdfBase64), (c) => c.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-      actions.append(el("a", { class: "btn navy", href: url, download: body.filename || "AIM-Louisiana-Business-Modernization-Report.pdf", text: "Download my report (PDF)" }));
+      actions.append(el("a", { class: "btn navy", href: url, download: body.filename || "AIM-Louisiana-Modernization-Roadmap.pdf", text: "Download my roadmap (PDF)" }));
     } else {
-      parts.push(el("p", { class: "status bad", text: "The PDF report could not be generated. Please try again later or reserve a consultation instead." }));
+      parts.push(el("p", { class: "status bad", text: "The PDF roadmap could not be generated. Please try again later or reserve a consultation instead." }));
     }
     actions.append(el("a", { class: "btn outline", href: "/consultation/", "data-track": "consultation_cta", text: "Schedule a consultation" }));
     parts.push(actions);

@@ -1,19 +1,19 @@
-<!--{"out":"results/index.html","title":"Your Business Modernization Index | AIM Louisiana","description":"Your preliminary Louisiana Business Modernization Index results from AIM Louisiana.","robots":"\n<meta name=\"robots\" content=\"noindex\">","scripts":"<script type=\"module\" src=\"/assets/assessment/results.js\"></script>"}-->
+<!--{"out":"results/index.html","title":"Your Organizational Modernization Index | AIM Louisiana","description":"Your preliminary Louisiana Organizational Modernization Index results from AIM Louisiana.","robots":"\n<meta name=\"robots\" content=\"noindex\">","scripts":"<script type=\"module\" src=\"/assets/assessment/results.js\"></script>"}-->
 <main id="main">
 
 <section class="page-hero" id="empty" hidden>
 <div class="wrap">
-<p class="eyebrow gold">Business Modernization Index</p>
+<p class="eyebrow gold">Organizational Modernization Index</p>
 <h1 class="display">There are no results to show yet.</h1>
 <p class="lede">Results appear here as soon as you finish the assessment in this browser. It takes 3 to 4 minutes.</p>
-<div class="actions"><a class="btn gold" href="/assessment/">Take the Business Modernization Assessment</a></div>
+<div class="actions"><a class="btn gold" href="/assessment/">Take the Modernization Assessment</a></div>
 </div>
 </section>
 
 <div id="results" hidden>
 <section class="page-hero">
 <div class="wrap">
-<p class="eyebrow gold">Your Louisiana Business Modernization Index</p>
+<p class="eyebrow gold">Your Louisiana Organizational Modernization Index</p>
 <h1 class="display" id="headline"></h1>
 <div class="score">
 <div><span class="num" id="score-num"></span><span class="of" id="score-of"> / 100</span></div>
@@ -22,7 +22,7 @@
 <p class="lede" id="interpretation"></p>
 </div>
 </div>
-<p class="small" style="max-width:760px">A preliminary self-assessment developed by AIM Louisiana from your own answers. It is not a government standard, an industry certification or an independently validated benchmark.</p>
+<p class="small" style="max-width:760px">A preliminary self-assessment developed by AIM Louisiana from your own answers. It is not a government standard, an industry certification or an independently validated benchmark, and it is not compared with statewide data.</p>
 </div>
 </section>
 
@@ -31,7 +31,7 @@
 <div class="b stack" style="gap:20px">
 <p class="eyebrow">Modernization dimensions</p>
 <h2 class="h2">Where you stand today.</h2>
-<p class="lede">Each dimension is scored from 0 to 100 using only the questions that apply to your business. Answers marked not applicable or unsure are left out, not counted against you.</p>
+<p class="lede">Each dimension is scored from 0 to 100 using only the questions that apply to your organization. Answers marked not applicable or unsure are left out, not counted against you.</p>
 </div>
 <ol class="a dims" id="dims"></ol>
 </div>
@@ -53,30 +53,30 @@
 <div class="b stack" style="gap:22px;align-items:flex-start">
 <p class="eyebrow">Next steps</p>
 <h2 class="h2">Take your results further.</h2>
-<p class="lede">Get a detailed written report for your company, or talk your results through with a Louisiana-based consultant. Either is free and neither requires the other.</p>
+<p class="lede">Get a detailed modernization roadmap for your organization by email, or talk your results through with a Louisiana-based consultant. Either is free and neither requires the other.</p>
 <div class="actions">
-<button class="btn gold lg" id="open-form" type="button" aria-expanded="false" aria-controls="lead-panel">Receive My Detailed Modernization Report</button>
+<button class="btn gold lg" id="open-form" type="button" aria-expanded="false" aria-controls="lead-panel">Email Me My Detailed Modernization Roadmap</button>
 <a class="btn ghost lg" href="/consultation/" data-track="consultation_cta">Discuss My Results With a Louisiana Consultant</a>
 </div>
 </div>
 <div class="a" id="lead-panel" hidden>
 <form id="lead-form" novalidate class="stack" style="gap:24px;background:var(--white);color:var(--navy);padding:clamp(20px,3vw,36px);border-radius:3px">
-<h3 class="h3">Where should we send your report?</h3>
+<h3 class="h3">Where should we send your roadmap?</h3>
 <div class="form-grid">
 <div class="field"><label for="f-name">Full name</label><input class="input" id="f-name" name="fullName" autocomplete="name" required maxlength="120"></div>
-<div class="field"><label for="f-company">Company name</label><input class="input" id="f-company" name="company" autocomplete="organization" required maxlength="160"></div>
-<div class="field"><label for="f-email">Business email</label><input class="input" id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+<div class="field"><label for="f-company">Organization name</label><input class="input" id="f-company" name="company" autocomplete="organization" required maxlength="160"></div>
+<div class="field"><label for="f-email">Work email</label><input class="input" id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
 <div class="field"><label for="f-position">Position</label><input class="input" id="f-position" name="position" autocomplete="organization-title" required maxlength="120"></div>
-<div class="field full"><label for="f-location">Louisiana parish or business location</label><input class="input" id="f-location" name="location" list="parishes" required maxlength="120"><datalist id="parishes"></datalist></div>
-<div class="field"><label for="f-website">Company website <span class="hint">(optional)</span></label><input class="input" id="f-website" name="website" inputmode="url" autocomplete="url" maxlength="200"></div>
+<div class="field full"><label for="f-location">Louisiana parish or location</label><input class="input" id="f-location" name="location" list="parishes" required maxlength="120"><datalist id="parishes"></datalist></div>
+<div class="field"><label for="f-website">Website <span class="hint">(optional)</span></label><input class="input" id="f-website" name="website" inputmode="url" autocomplete="url" maxlength="200"></div>
 <div class="field"><label for="f-phone">Telephone number <span class="hint">(optional)</span></label><input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
 <div class="field full"><label for="f-method">Preferred consultation method <span class="hint">(optional)</span></label><select class="input" id="f-method" name="consultationMethod"><option value="">No preference</option><option value="on_site">On-site</option><option value="virtual">Virtual</option></select></div>
 </div>
 <div class="hp" aria-hidden="true"><label for="f-fax">Leave this field empty</label><input id="f-fax" name="fax" tabindex="-1" autocomplete="off"></div>
-<p class="small">We use these details to prepare and email your report and to follow up about it or about a consultation you request. Your assessment answers are saved with this request. We do not sell your information. See the <a href="/privacy/" style="text-decoration:underline">privacy notice</a>.</p>
-<label class="check"><input type="checkbox" name="marketingConsent" id="f-marketing"><span>Optional: I would also like occasional email from AIM Louisiana about business modernization. This is not required to receive my report.</span></label>
+<p class="small">We use these details to prepare and email your roadmap and to follow up about it or about a consultation you request. Your assessment answers are saved with this request. We do not sell your information. See the <a href="/privacy/" style="text-decoration:underline">privacy notice</a>.</p>
+<label class="check"><input type="checkbox" name="marketingConsent" id="f-marketing"><span>Optional: I would also like occasional email from AIM Louisiana about modernization. This is not required to receive my roadmap.</span></label>
 <div id="form-error" class="error" role="alert"></div>
-<div class="actions"><button class="btn navy lg" type="submit" id="submit">Send my report</button></div>
+<div class="actions"><button class="btn navy lg" type="submit" id="submit">Send my roadmap</button></div>
 </form>
 <div id="outcome" class="stack" style="gap:18px;background:var(--white);color:var(--navy);padding:clamp(20px,3vw,36px);border-radius:3px" hidden tabindex="-1"></div>
 </div>
@@ -87,8 +87,8 @@
 <div class="wrap" style="max-width:860px">
 <div class="prose">
 <h2 class="h3">How this index is calculated</h2>
-<p>The index is the average of your applicable dimension scores. Each dimension score is the average of the answers you gave to its questions, on a fixed scale that is the same for every business. No AI model is used to calculate it.</p>
-<p>Your industry, company size, objectives, barriers, timeline and current use of AI are recorded for context and do not raise or lower your index. A business is not marked down for not using AI.</p>
+<p>The index is the average of your applicable dimension scores. Each dimension score is the average of the answers you gave to its questions, on a fixed scale that is the same for every organization. No AI model is used to calculate it, and it is not compared with any statewide or industry benchmark.</p>
+<p>Your organization type, size, objectives, barriers, timeline and current use of AI are recorded for context and do not raise or lower your index. An organization is not marked down for not using AI.</p>
 <p>This is a short self-assessment. It reflects your own answers, has not been independently verified, and is not a substitute for a detailed review of your operations. <span id="versions"></span></p>
 <p><a href="/assessment/" style="text-decoration:underline">Review or change my answers</a></p>
 </div>

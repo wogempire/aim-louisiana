@@ -2,7 +2,7 @@ import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import handler from "../api/report.js";
 
-const answers = { industry: "manufacturing", company_size: "26_50", objectives: ["profitability"], customer_acquisition: "referrals", sales_operations: "manual", admin_workload: "daily", field_employees: "none", knowledge: "people", systems_integration: "disconnected", ai_adoption: "none", barriers: ["cost"], priority_problem: "paperwork", priority_detail: "Résumé of “issues” — 日本語 ok?", timeline: "immediately" };
+const answers = { industry: "industrial", company_size: "26_50", objectives: ["profitability"], customer_acquisition: "referrals", sales_operations: "manual", admin_workload: "daily", workflow_coordination: "paper", field_employees: "none", knowledge: "people", systems_integration: "disconnected", ai_adoption: "none", barriers: ["cost"], priority_problem: "paperwork", priority_detail: "Résumé of “issues” — 日本語 ok?", timeline: "immediately" };
 const contact = { fullName: "Test Person", company: "Test Fabrication, LLC", email: "Owner@Example.com", position: "Owner", location: "Lafayette Parish" };
 let ipCounter = 0;
 function call(body, { method = "POST", headers = {} } = {}) {
@@ -25,7 +25,7 @@ test("rejects non-POST, cross-origin, honeypot, too-fast and invalid requests wi
   assert.equal((await call({ answers, contact, elapsedMs: 200 })).status, 400);
   const bad = await call({ answers, contact: { ...contact, email: "nope" }, elapsedMs: 9000 });
   assert.equal(bad.status, 422); assert.ok(bad.body.fields.email);
-  assert.equal((await call({ answers: { industry: "manufacturing" }, contact, elapsedMs: 9000 })).status, 422);
+  assert.equal((await call({ answers: { industry: "industrial" }, contact, elapsedMs: 9000 })).status, 422);
   assert.equal(fetched, 0, "no database or email call was made for rejected requests");
 });
 
@@ -39,7 +39,7 @@ test("with nothing configured: says so, saves nothing, emails nothing, still ret
   assert.equal(fetched, 0);
   const pdf = Buffer.from(r.body.pdfBase64, "base64");
   assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
-  assert.match(r.body.filename, /^AIM-Louisiana-Modernization-Report-Test-Fabrication-LLC\.pdf$/);
+  assert.match(r.body.filename, /^AIM-Louisiana-Modernization-Roadmap-Test-Fabrication-LLC\.pdf$/);
 });
 
 test("configured: recomputes the score server-side, saves, emails, and reports acceptance only when the provider gives an id", async () => {
@@ -56,7 +56,7 @@ test("configured: recomputes the score server-side, saves, emails, and reports a
   assert.equal(r.body.saved, true);
   assert.deepEqual(r.body.email, { configured: true, accepted: true });
   const save = calls.find((c) => c.url.includes("submit_assessment")).body.payload;
-  assert.equal(save.overall, Math.round((23 + 10 + 15 + 10) / 4), "score comes from the server, not the request");
+  assert.equal(save.overall, Math.round((23 + 10 + 35 + 15 + 10) / 5), "score comes from the server, not the request");
   assert.equal(save.contact.email, "owner@example.com");
   assert.equal(save.marketing_consent, false);
   assert.equal(save.answers.bogus, undefined);

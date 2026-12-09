@@ -133,9 +133,11 @@ create table if not exists analytics_events (
   id bigint generated always as identity primary key,
   event text not null,
   path text,
+  sector text,
   utm jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+alter table analytics_events add column if not exists sector text;
 create index if not exists analytics_events_created_idx on analytics_events (created_at desc);
 
 -- ---------------------------------------------------------------- row level security

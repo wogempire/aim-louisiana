@@ -12,7 +12,7 @@ export function validateContact(input) {
   };
   const fields = {};
   if (contact.fullName.length < 2) fields.fullName = "Enter your full name.";
-  if (contact.company.length < 2) fields.company = "Enter your company name.";
+  if (contact.company.length < 2) fields.company = "Enter your organization name.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email)) fields.email = "Enter a valid business email address.";
   if (contact.position.length < 2) fields.position = "Enter your position.";
   if (contact.location.length < 2) fields.location = "Enter your parish or business location.";
