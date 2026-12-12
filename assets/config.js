@@ -1,2 +1,2 @@
 // Consultation booking page.
-window.AIM_CONFIG = { bookingUrl: "https://calendly.com/aigetitnow/smartintake-hq-workflow-consultation" };
+window.AIM_CONFIG = { bookingUrl: "https://calendly.com/aigetitnow/aim-louisiana-free-consult" };
