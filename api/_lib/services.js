@@ -2,12 +2,14 @@
 // when the environment is not configured they report that plainly instead of pretending.
 
 export const databaseConfigured = () => Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+// All AIM tables and functions live in the `aim` schema (see supabase/schema.sql).
+const DB_SCHEMA = "aim";
 export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.REPORT_FROM_EMAIL);
 
 async function supabaseRpc(fn, args) {
   const res = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/${fn}`, {
     method: "POST",
-    headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, "content-type": "application/json" },
+    headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, "content-type": "application/json", "content-profile": DB_SCHEMA },
     body: JSON.stringify(args),
     signal: AbortSignal.timeout(8000),
   });
@@ -41,7 +43,7 @@ export async function saveEvent(event) {
   try {
     const res = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/analytics_events`, {
       method: "POST",
-      headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, "content-type": "application/json", prefer: "return=minimal" },
+      headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, "content-type": "application/json", "content-profile": DB_SCHEMA, prefer: "return=minimal" },
       body: JSON.stringify(event), signal: AbortSignal.timeout(4000),
     });
     return { configured: true, saved: res.ok };

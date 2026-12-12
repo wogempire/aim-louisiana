@@ -5,7 +5,7 @@ Nothing below is done by the code. Each item needs an account, a decision or a r
 ## Must be done before any marketing
 
 - [ ] **Scheduling link.** Put the verified HTTPS booking URL in `assets/config.js` and in the `BOOKING_URL` variable, then complete one real booking. Until then the consultation pages show no booking link.
-- [ ] **Database.** Create the Supabase project, run `supabase/schema.sql`, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Submit a test report request and confirm the rows appear.
+- [ ] **Database.** Create the Supabase project, run `supabase/schema.sql`, add `aim` to the exposed schemas, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Submit a test report request and confirm the rows appear.
 - [ ] **Email.** Verify the sending domain in Resend, set `RESEND_API_KEY` and `REPORT_FROM_EMAIL`. Request a report to a real inbox and confirm it arrives with the PDF attached and is not marked as spam.
 - [ ] **Privacy notice.** Add the contact email, name the actual scheduling provider, and have the operator review the notice. Remove the "Review before launch" banner.
 - [ ] **Imagery.** The hero photograph is a public-domain NASA image of the Michoud Assembly Facility used as a stand-in, and the looping clips are generated footage. Replace with AIM's own Acadiana photography when available. NASA's media guidelines do not allow implying endorsement.

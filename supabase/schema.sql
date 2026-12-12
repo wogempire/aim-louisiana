@@ -1,5 +1,9 @@
 -- AIM Louisiana — database schema for Supabase (Postgres).
--- Run once in the Supabase SQL editor on a new project. Safe to re-run.
+-- Run once in the Supabase SQL editor. Safe to re-run.
+--
+-- Everything lives in its own schema, `aim`, so it can share a Supabase project with other
+-- products without touching their tables. After running this, add `aim` to the project's
+-- exposed schemas (Project Settings > Data API > Exposed schemas).
 --
 -- Security model
 --   * Row level security is ON for every table.
@@ -7,6 +11,9 @@
 --   * The website writes through two functions that only the server-side service role may call.
 --   * Signed-in users listed in `admin_users` may read records (for the Phase 2 dashboard).
 
+
+create schema if not exists aim;
+set search_path to aim;
 
 create table if not exists companies (
   id uuid primary key default gen_random_uuid(),
@@ -156,7 +163,7 @@ alter table admin_activity enable row level security;
 alter table analytics_events enable row level security;
 
 create or replace function is_admin() returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = aim as $$
   select exists (select 1 from admin_users a where a.user_id = auth.uid());
 $$;
 revoke all on function is_admin() from public;
@@ -179,12 +186,17 @@ create policy admin_update_status on assessment_sessions for update to authentic
 revoke update on assessment_sessions from authenticated;
 grant update (lead_status, lead_priority) on assessment_sessions to authenticated;
 
-revoke all on all tables in schema public from anon;
+-- Access to the schema itself. Nothing is granted to `anon`.
+revoke all on schema aim from public, anon;
+revoke all on all tables in schema aim from public, anon;
+grant usage on schema aim to service_role, authenticated;
+grant all on all tables in schema aim to service_role;
+grant select on all tables in schema aim to authenticated;
 
 -- ---------------------------------------------------------------- write path (service role only)
 -- Saves one report request in a single transaction and returns the session id.
 create or replace function submit_assessment(payload jsonb) returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = aim as $$
 declare
   c jsonb := payload->'contact';
   v_company uuid; v_contact uuid; v_version uuid; v_session uuid;
@@ -255,7 +267,7 @@ begin
 end $$;
 
 create or replace function record_report_delivery(p_session_id uuid, p_fields jsonb) returns void
-language sql security definer set search_path = public as $$
+language sql security definer set search_path = aim as $$
   insert into report_records (session_id, pdf_generated, email_accepted, email_provider_id, email_error)
   values (p_session_id, coalesce((p_fields->>'pdf_generated')::boolean,false), coalesce((p_fields->>'email_accepted')::boolean,false),
           p_fields->>'email_provider_id', p_fields->>'email_error');
@@ -268,3 +280,5 @@ grant execute on function record_report_delivery(uuid, jsonb) to service_role;
 
 -- To make someone an administrator (after they have signed up through Supabase Auth):
 --   insert into admin_users (user_id) select id from auth.users where email = 'you@example.com';
+
+reset search_path;

@@ -70,7 +70,7 @@ The public booking button is configured in `assets/config.js` (`bookingUrl`). Wh
 ## Database setup
 
 1. Create a Supabase project.
-2. Paste `supabase/schema.sql` into the SQL editor and run it.
+2. Paste `supabase/schema.sql` into the SQL editor and run it. It creates everything in its own `aim` schema, so it can share a project with other products. Then add `aim` under Project Settings > Data API > Exposed schemas.
 3. Copy the project URL and the **service role** key into Vercel. The service role key is server-only.
 
 Public visitors have no access to any table. The website writes through `submit_assessment`, which only the service role can call.
