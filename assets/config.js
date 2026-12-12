@@ -1,2 +1,2 @@
-// Set to the verified HTTPS booking URL before launch.
-window.AIM_CONFIG = { bookingUrl: "" };
+// Consultation booking page.
+window.AIM_CONFIG = { bookingUrl: "https://calendly.com/aigetitnow/smartintake-hq-workflow-consultation" };
