@@ -1,16 +1,27 @@
-# AIM Louisiana
-Static website for aimlouisiana.org and /acadiana/. No build dependencies.
+# AIM Louisiana — launch checklist
 
-## Preview locally
-Run python3 -m http.server 8000 from the repository root and open http://localhost:8000/.
+Nothing below is done by the code. Each item needs an account, a decision or a real-world test.
 
-## Deploy on Vercel
-Import this repository, select Other/static framework, leave build command blank and use the repository root as output. Add aimlouisiana.org and follow the DNS records Vercel provides in GoDaddy.
+## Must be done before any marketing
 
-## Before marketing launch
-- Set the real HTTPS appointment URL in assets/config.js and test a complete booking.
-- Confirm business contact details and update privacy notice for the actual scheduling provider.
-- Establish genuine modernization credit pricing, eligibility, terms and capacity before advertising any dollar amount.
-- Review public copy and confirm consultation availability.
+- [ ] **Scheduling link.** Put the verified HTTPS booking URL in `assets/config.js` and in the `BOOKING_URL` variable, then complete one real booking. Until then the consultation pages show no booking link.
+- [ ] **Database.** Create the Supabase project, run `supabase/schema.sql`, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Submit a test report request and confirm the rows appear.
+- [ ] **Email.** Verify the sending domain in Resend, set `RESEND_API_KEY` and `REPORT_FROM_EMAIL`. Request a report to a real inbox and confirm it arrives with the PDF attached and is not marked as spam.
+- [ ] **Privacy notice.** Add the contact email, name the actual scheduling provider, and have the operator review the notice. Remove the "Review before launch" banner.
+- [ ] **Imagery.** The hero photograph is a public-domain NASA image of the Michoud Assembly Facility used as a stand-in, and the looping clips are generated footage. Replace with AIM's own Acadiana photography when available. NASA's media guidelines do not allow implying endorsement.
+- [ ] **Set `SITE_URL` and `IP_HASH_SALT`** in Vercel.
+- [ ] **Domain.** Add aimlouisiana.org in Vercel and follow the DNS records it gives you.
 
-No government affiliation, grants, fabricated testimonials, or unsupported funding claims. No customer data is stored by this static site.
+## Standing rules
+
+- No government affiliation, grants, public funding, fabricated testimonials or unsupported claims.
+- The AIM Modernization Credit stays described as "in development" with no dollar amounts until real terms are published.
+- Do not present additional regions as active.
+- The Modernization Index is a preliminary self-assessment. Do not describe it as a standard, certification or validated benchmark.
+- Do not add sample data to the production database.
+
+## Not built yet
+
+- `/admin` dashboard, lead management and CSV export (Phase 2). The tables and admin read policies already exist.
+- Linking a completed assessment to a booking made in the scheduling tool (needs the scheduling provider's webhook).
+- Durable rate limiting when no database is configured (the database enforces 5 report requests per address per hour once connected).
