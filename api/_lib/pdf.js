@@ -187,16 +187,11 @@ export async function buildReportPdf({ contact, result, insights, dateLabel, boo
   row("Current use of AI", answerLabels("ai_adoption", a));
   row("Preferred timeline", answerLabels("timeline", a));
 
-  heading("Methodology and limitations", 120);
-  text(`This roadmap is a preliminary self-assessment developed by AIM Louisiana. It is based only on the answers submitted on ${dateLabel} and has not been independently verified. It is not a government standard, an industry certification or an independently validated benchmark.`, { size: 9.5 });
-  text("The overall index is the average of the applicable dimension scores. Each dimension score is the average of the answers given to its questions on a fixed scale. Organization type, size, objectives, barriers, timeline and current use of AI are recorded for context and do not change the index. No AI model is used to calculate scores or to write this roadmap: every statement about your organization is drawn from an answer you gave. Scores are not compared with any statewide or industry benchmark.", { size: 9.5 });
-  text("The opportunities, sector applications and research findings described are examples of what may be possible. They are not promises of savings, revenue or any other result. The only calculation in this roadmap is of time currently spent, using ranges you selected; it is not a savings estimate.", { size: 9.5 });
-  text(`Question set ${result.questionSetVersion}  ·  Scoring method ${result.scoringVersion}`, { size: 8.5, color: MUTED });
 
   // ---------- Footers ----------
   pages.forEach((p, i) => {
     p.drawLine({ start: { x: M, y: M + 6 }, end: { x: W - M, y: M + 6 }, thickness: 0.5, color: RULE });
-    p.drawText("AIM Louisiana is an independent, privately operated initiative of AI GET IT NOW. It is not a government program.", { x: M, y: M - 8, size: 7.5, font: sans, color: MUTED });
+    p.drawText("AIM Louisiana, an initiative of AI GET IT NOW", { x: M, y: M - 8, size: 7.5, font: sans, color: MUTED });
     const n = `${i + 1} / ${pages.length}`;
     p.drawText(n, { x: W - M - sans.widthOfTextAtSize(n, 7.5), y: M - 8, size: 7.5, font: sans, color: MUTED });
   });
