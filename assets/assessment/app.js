@@ -69,7 +69,7 @@ function render(focus = true) {
     const ta = el("textarea", { class: "input", id: q.freeText.id, maxlength: q.freeText.maxLength, rows: "3" });
     ta.value = state.answers[q.freeText.id] || "";
     ta.addEventListener("input", () => { const v = ta.value.trim(); if (v) state.answers[q.freeText.id] = v; else delete state.answers[q.freeText.id]; save(); });
-    fieldset.append(el("div", { class: "field" }, [el("label", { for: q.freeText.id, text: q.freeText.label }), ta, el("span", { class: "hint", text: q.freeText.hint })]));
+    fieldset.append(el("div", { class: "field" }, [el("label", { for: q.freeText.id, text: q.freeText.label })].concat([ta], q.freeText.hint ? [el("span", { class: "hint", text: q.freeText.hint })] : [])));
   }
   box.replaceChildren(fieldset);
 

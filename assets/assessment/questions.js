@@ -235,7 +235,7 @@ export const QUESTIONS = [
   },
   {
     id: "priority_problem", type: "single",
-    freeText: { id: "priority_detail", label: "Anything you would like to add? (optional)", maxLength: 600, hint: "Please do not include patient, member, financial or other confidential information about individuals." },
+    freeText: { id: "priority_detail", label: "Anything you would like to add? (optional)", maxLength: 600 },
     title: "If you could solve one major challenge tomorrow, what would it be?",
     bySector: {
       industrial: { labels: { more_business: "Generate more commercial business", sales_followup: "Improve sales follow-up and quotations", field_docs: "Improve field documentation", knowledge: "Preserve employee knowledge", customer_service: "Improve customer service" } },
