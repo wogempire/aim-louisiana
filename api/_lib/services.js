@@ -62,7 +62,7 @@ export async function sendReportEmail({ to, name, company, pdfBase64, filename, 
 <p style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6">If you would like to talk it through, a Louisiana-based consultant can meet with you on-site or virtually. The preliminary consultation is complimentary and carries no purchase obligation.</p>
 <p style="font-family:Arial,sans-serif;font-size:16px"><a href="${esc(consult)}" style="color:#142C43;font-weight:bold">Reserve a complimentary consultation</a></p>
 <hr style="border:0;border-top:1px solid #D9D6CC;margin:28px 0">
-<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#4F5961">You are receiving this because you requested a roadmap at aimlouisiana.org. AIM Louisiana is an independent, privately operated initiative of AI GET IT NOW. It is not a government program. The roadmap is a preliminary self-assessment, not a certification or independently validated benchmark.</p></div>`;
+<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#4F5961">You are receiving this because you requested a roadmap at aimlouisiana.org. AIM Louisiana, an initiative of AI GET IT NOW.</p></div>`;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -78,4 +78,36 @@ export async function sendReportEmail({ to, name, company, pdfBase64, filename, 
     console.error("resend error", err?.message);
     return { configured: true, accepted: false, error: "email provider unreachable" };
   }
+}
+
+/**
+ * Tells the operator a new roadmap request came in. Sent to LEAD_NOTIFY_EMAIL (comma-separated
+ * addresses allowed). Never blocks or changes what the visitor sees.
+ */
+export const leadNotifyConfigured = () => Boolean(emailConfigured() && process.env.LEAD_NOTIFY_EMAIL);
+export async function sendLeadNotification({ contact, result, internal, sectorName, timeline, saved, pdfBase64, filename }) {
+  if (!leadNotifyConfigured()) return { configured: false, accepted: false };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const to = process.env.LEAD_NOTIFY_EMAIL.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5);
+  const rows = [
+    ["Name", contact.fullName], ["Organization", contact.company], ["Position", contact.position], ["Email", contact.email],
+    ["Phone", contact.phone || "Not given"], ["Location", contact.location], ["Website", contact.website || "Not given"],
+    ["Sector", sectorName], ["Index", result.overall == null ? "Not enough answers" : `${result.overall} / 100 (${result.category?.label ?? ""})`],
+    ["Top opportunities", result.opportunities.map((o) => o.title).join("; ") || "None identified"],
+    ["Timeline", timeline || "Not given"], ["Consultation preference", contact.consultationMethod === "on_site" ? "On-site" : contact.consultationMethod === "virtual" ? "Virtual" : "Not given"],
+    ["Lead priority", internal?.consultationPriority ?? ""], ["Saved to database", saved ? "Yes" : "NO - not saved"],
+  ];
+  const html = `<div style="font-family:Arial,sans-serif;color:#142C43;max-width:560px"><h1 style="font-size:20px">New AIM Louisiana roadmap request</h1><table style="border-collapse:collapse;font-size:15px;line-height:1.5">${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#4F5961;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:4px 0"><strong>${esc(v)}</strong></td></tr>`).join("")}</table></div>`;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: process.env.REPORT_FROM_EMAIL, to, reply_to: contact.email, subject: `New lead: ${contact.company} (${contact.fullName})`.slice(0, 150), html, attachments: pdfBase64 ? [{ filename, content: pdfBase64 }] : undefined }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.id) return { configured: true, accepted: true };
+    console.error("lead notification rejected", res.status, JSON.stringify(data).slice(0, 300));
+    return { configured: true, accepted: false };
+  } catch (err) { console.error("lead notification error", err?.message); return { configured: true, accepted: false }; }
 }

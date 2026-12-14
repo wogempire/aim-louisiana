@@ -2,10 +2,10 @@
 // Scores are recomputed here from the submitted answers; nothing the browser calculated is trusted.
 // The response says exactly what happened: saved or not, emailed or not. It never claims
 // a delivery that the email provider did not accept.
-import { scoreAssessment, isComplete } from "../assets/assessment/scoring.js";
+import { scoreAssessment, isComplete, sectorLabel, answerLabels } from "../assets/assessment/scoring.js";
 import { internalIndicators } from "./_lib/internal.js";
 import { validateContact, clientIp, hashIp, rateLimited, cleanUtm, sameOrigin } from "./_lib/validate.js";
-import { saveSubmission, recordReportDelivery, sendReportEmail, databaseConfigured, emailConfigured } from "./_lib/services.js";
+import { saveSubmission, recordReportDelivery, sendReportEmail, sendLeadNotification, databaseConfigured, emailConfigured } from "./_lib/services.js";
 import { buildReportPdf } from "./_lib/pdf.js";
 import { buildInsights } from "./_lib/insights.js";
 
@@ -61,6 +61,9 @@ export default async function handler(req, res) {
   // 3. Email it (only if an email provider is configured and the PDF exists).
   let email = { configured: emailConfigured(), accepted: false };
   if (pdfBase64 && email.configured) email = await sendReportEmail({ to: contact.email, name: contact.fullName, company: contact.company, pdfBase64, filename, bookingUrl, siteUrl });
+
+  // 4. Tell the operator about the new request (only if a notification address is configured).
+  await sendLeadNotification({ contact, result, internal, sectorName: sectorLabel(result.sector), timeline: [].concat(answerLabels("timeline", result.answers) || []).join(", "), saved: save.saved === true, pdfBase64, filename });
 
   if (save.saved) await recordReportDelivery(save.sessionId, { pdf_generated: Boolean(pdfBase64), email_accepted: email.accepted === true, email_provider_id: email.providerId ?? null, email_error: email.error ?? null });
 
